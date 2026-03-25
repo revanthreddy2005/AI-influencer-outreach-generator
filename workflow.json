@@ -1,0 +1,193 @@
+{
+  "name": "My workflow 3",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer your_openrouter_api_key_here"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"openai/gpt-3.5-turbo\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Analyze the following influencer profile:\\n\\n{{$json.chatInput}}\\n\\nProvide:\\n\\n1. One-line overall insight about this influencer\\n2. Audience Type\\n3. Content Niche\\n4. Engagement Quality (Low/Medium/High with reason)\\n5. Strengths\\n6. Weaknesses\\n7. Suggestions for brand collaboration\\n8. Overall Influencer Score out of 10\\n\\nKeep the output clean and structured.\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        416,
+        0
+      ],
+      "id": "17ace2f0-98d3-42dc-87ae-5e0f9671d3f3",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2719f03e-4f6d-4b18-992b-3069d1090c57",
+              "name": "=final_output",
+              "value": "={{ $json.choices[0].message.content\n  .split('\\n')\n  .map(line => line.trim())\n  .join('\\n')\n}}",
+              "type": "string"
+            },
+            {
+              "id": "0c2871ca-0709-425e-98c9-ac4a27b0b7ca",
+              "name": "analysis_text:",
+              "value": "={{$json[\"choices\"][0][\"message\"][\"content\"]}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        624,
+        0
+      ],
+      "id": "80bcdb44-dc39-48de-8a19-37bb68672297",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://openrouter.ai/api/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer your_openrouter_api_key_here"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"openai/gpt-3.5-turbo\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Based on this influencer analysis:\\n\\n{{$json.analysis_text}}\\n\\nWrite a short, personalized LinkedIn connection message. Keep it friendly, confident, and slightly impressive. Avoid generic lines.\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        832,
+        39.1015625
+      ],
+      "id": "520b104e-ed15-4ae5-a7a2-2184a913dc13",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "175d9ae4-416d-4eb3-9c82-6946519209f6",
+              "name": "=linkedin_message:",
+              "value": "={{$json[\"choices\"][0][\"message\"][\"content\"]\n.replace(/\\\\n\\\\n/g, \"\\n\\n\")\n.replace(/\\\\n/g, \"\\n\")\n.trim()\n}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1040,
+        48
+      ],
+      "id": "76ac3e52-011e-4c77-af86-035141468ea7",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        144,
+        0
+      ],
+      "id": "04dff01e-6e65-491c-b19f-44ed74fd3eec",
+      "name": "When chat message received",
+      "webhookId": "56b93ef5-1852-41c2-b4a4-75f4336ffd86"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "fb14071b-38d8-406c-ab7e-09902bd3aa20",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "dac3c5214a47c5c3e1d9c0412f0d9373f76ab2f0c9ce357219e73aa11a7fcb4d"
+  },
+  "id": "M6SaEVea77OPAjHm",
+  "tags": []
+}
